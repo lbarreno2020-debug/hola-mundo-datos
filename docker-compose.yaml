@@ -1,11 +1,4 @@
 services:
-  ingesta-datos:
-    image: ingesta-datos
-    build: .
-    depends_on:
-      data-warehouse:
-        condition: service_healthy
-
   data-warehouse:
     image: postgres:13
     environment:
@@ -13,7 +6,7 @@ services:
       - POSTGRES_PASSWORD=root
       - POSTGRES_DB=warehouse
     volumes:
-      - warehouse-volume:/var/lib/postgresql/data
+      - warehouse-volume:/var/lib/postgressql/data
     ports:
       - "5432:5432"
     healthcheck:
@@ -23,8 +16,31 @@ services:
       retries: 5
       start_period: 5s
 
+#  ingesta-datos:
+#    image: ingesta-datos
+#    build: .
+#    depends_on:
+#      data-warehouse:
+#        condition: service_healthy
+  
+  warehouse-ui:
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=enaunay@gmail.com
+      - PGADMIN_DEFAULT_PASSWORD=root
+    ports:
+      - "9000:80"
+  
+  orquestador:
+    image: mageai/mageai
+    volumes:
+      - ./data-orquestador:/home/src
+    ports:
+      - "6789:6789"
+    command: /app/run_app.sh mage start orquestador
 volumes:
   warehouse-volume:
+  data-orquestador:
 
 
 
